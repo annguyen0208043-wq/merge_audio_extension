@@ -5,9 +5,11 @@ class AudioFile:
     def __init__(self, path):
         self.path = path
         self.display_name = os.path.basename(path)
-        self.ctime = datetime.fromtimestamp(
-            os.path.getctime(path)
-        ).strftime("%Y-%m-%d %H:%M:%S")
+        self.ctime = datetime.fromtimestamp(os.path.getctime(path))
+
+    @property
+    def ctime_str(self):
+        return self.ctime.strftime("%Y-%m-%d %H:%M:%S")
 
 class FileService:
     def __init__(self):
@@ -24,7 +26,9 @@ class FileService:
         self.files[index].display_name = new_name
 
     def move(self, i1, i2):
-        self.files[i1], self.files[i2] = self.files[i2], self.files[i1]
+        item = self.files.pop(i1)
+        self.files.insert(i2, item)
+
 
     def reverse(self):
         self.files.reverse()

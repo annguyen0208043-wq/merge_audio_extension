@@ -1,19 +1,27 @@
+import tempfile
 import subprocess
+import os
 
-class PlayerService:
-    process = None
-
+class AudioService:
     @staticmethod
-    def play(path):
-        PlayerService.stop()
-        PlayerService.process = subprocess.Popen(
-            ["ffplay", "-nodisp", "-autoexit", path],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL
-        )
+    def merge(files, output):
+        with tempfile.NamedTemporaryFile(
+            mode="w", delete=False, encoding="utf-8", suffix=".txt"
+        ) as f:
+            for file in files:
+                f.write(f"file '{file.path.replace(\"'\", \"\\\\'\")}'\n")
+            filelist = f.name
 
-    @staticmethod
-    def stop():
-        if PlayerService.process:
-            PlayerService.process.terminate()
-            PlayerService.process = None
+        try:
+            subprocess.run([
+                "ffmpeg",
+                "-y",
+                "-f", "concat",
+                "-safe", "0",
+                "-i", filelist,
+                "-c:a", "libmp3lame",
+                "-ab", "192k",
+                output
+            ], check=True)
+        finally:
+            os.remove(filelist)
